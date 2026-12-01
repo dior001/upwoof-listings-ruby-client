@@ -33,8 +33,11 @@ module UpwoofListings
     # Update a listing.
     # params may also set google_review_url, yelp_review_url and facebook_review_url: https only, on that
     # site's own hosts, at most 500 characters, a blank string removes it (an invalid one raises
-    # {UpwoofListings::Errors::ValidationError}, HTTP 422). Sending any of the three needs an owner/manager of
-    # the listing (else ClientError, HTTP 403).
+    # {UpwoofListings::Errors::ValidationError}, HTTP 422). currency is the updated ISO currency code (refused with
+    # a ValidationError, HTTP 422, once the listing has rates, orders, invoices, gift cards or store credit in its
+    # currency). stay_billing_basis is how the listing charges an overnight stay: per_night (check-in through the
+    # night before check-out) or per_calendar_day (every day of the stay). Sending currency, stay_billing_basis or
+    # any of the three review URLs needs an owner/manager of the listing (else ClientError, HTTP 403).
     # @param [String] id A listing's ID.
     # @param [Hash] params Listing attributes.
     # @return [UpwoofListings::Resources::Listing, nil].
@@ -48,8 +51,11 @@ module UpwoofListings
     # Partially update a listing.
     # params may also set google_review_url, yelp_review_url and facebook_review_url: https only, on that
     # site's own hosts, at most 500 characters, a blank string removes it (an invalid one raises
-    # {UpwoofListings::Errors::ValidationError}, HTTP 422). Sending any of the three needs an owner/manager of
-    # the listing (else ClientError, HTTP 403).
+    # {UpwoofListings::Errors::ValidationError}, HTTP 422). currency is the updated ISO currency code (refused with
+    # a ValidationError, HTTP 422, once the listing has rates, orders, invoices, gift cards or store credit in its
+    # currency). stay_billing_basis is how the listing charges an overnight stay: per_night (check-in through the
+    # night before check-out) or per_calendar_day (every day of the stay). Sending currency, stay_billing_basis or
+    # any of the three review URLs needs an owner/manager of the listing (else ClientError, HTTP 403).
     # @param [String] id A listing's ID.
     # @param [Hash] params Listing attributes.
     # @return [UpwoofListings::Resources::Listing, nil].

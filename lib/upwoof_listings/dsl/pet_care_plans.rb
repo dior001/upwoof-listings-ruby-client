@@ -96,8 +96,10 @@ module UpwoofListings
     # Dose times it can't read raise {UpwoofListings::Errors::ValidationError} (HTTP 422).
     # @param [String] pet_id A pet's ID.
     # @param [Hash] params listing_id and medication_name required; dosage, frequency (once_daily, twice_daily,
-    #   three_times_daily, as_needed), dose_times (an array of "HH:MM"; empty for the frequency's usual times) and
-    #   instructions optional.
+    #   three_times_daily, as_needed), dose_times (an array of "HH:MM"; empty for the frequency's usual times),
+    #   instructions, and for a medication given as needed max_doses_per_day (1 to 24) and min_hours_between_doses
+    #   (above 0, up to 72) optional (nil: no limit; cleared unless frequency is as_needed; out of range raises
+    #   ValidationError).
     # @raise [ArgumentError] If the method arguments are blank.
     # @return [UpwoofListings::Resources::PetMedicationPlan, nil].
     def create_pet_medication_plan(pet_id:, params:)
@@ -108,7 +110,8 @@ module UpwoofListings
     # Changes only the fields sent.
     # @param [String] pet_id A pet's ID.
     # @param [String] plan_id A medication plan's ID.
-    # @param [Hash] params listing_id required; medication_name, dosage, frequency, dose_times, instructions.
+    # @param [Hash] params listing_id required; medication_name, dosage, frequency, dose_times, instructions,
+    #   max_doses_per_day, min_hours_between_doses.
     # @raise [ArgumentError] If the method arguments are blank.
     # @return [UpwoofListings::Resources::PetMedicationPlan, nil].
     def patch_pet_medication_plan(pet_id:, plan_id:, params:)

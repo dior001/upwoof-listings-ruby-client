@@ -33,7 +33,9 @@ module UpwoofListings
     # @param [String] reservation_id A reservation's ID.
     # @param [Hash] params pet_id and result (pending, passed, partial, failed) required; evaluation_type
     #   (temperament, meet_and_greet; defaults to the stay's evaluation-visit type, else temperament),
-    #   evaluated_on (defaults to today in the listing's time zone), expires_on and notes optional.
+    #   evaluated_on (defaults to today in the listing's time zone), expires_on (left out on a decided result:
+    #   the listing's default evaluation validity, in months from evaluated_on, when it sets one), never_expires
+    #   (true records a decided result that never expires, ignoring expires_on and that default) and notes optional.
     # @raise [ArgumentError] If the method arguments are blank.
     # @return [UpwoofListings::Resources::PetEvaluation, nil].
     def create_reservation_pet_evaluation(reservation_id:, params:)
