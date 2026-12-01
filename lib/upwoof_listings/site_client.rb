@@ -53,7 +53,9 @@ module UpwoofListings
 
     # rubocop:enable Naming/AccessorMethodName
 
-    # GET /site/reviews: a page of published reviews (`reviews`, `page`, `total_pages`).
+    # GET /site/reviews: a page of published reviews (`reviews`, `page`, `total_pages`). Each review gives
+    # `reviewer_name` ("Ana H.", or "Former guest" once the account is deleted), `stay_kind` (`boarding` or
+    # `daycare`) and `stay_month` ("YYYY-MM").
     # @param [Integer] page (optional) From 1.
     # @return [UpwoofListings::Resources::SiteReviewPage].
     def get_site_reviews(page: nil)

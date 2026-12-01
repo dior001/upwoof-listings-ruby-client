@@ -23,14 +23,24 @@ module UpwoofListings
 
     # POST /reservations
     # Book a confirmed stay, as a team member booking it would: the optional accommodation_id (else the best fit
-    # for the pet), the day's first drop-off and last pick-up window, and its order. A stay that can't be booked
-    # (an inactive pet, a full or closed unit, the daily dog or cat limit, a restricted breed, a missing
-    # evaluation, another listing's accommodation) raises {UpwoofListings::Errors::ValidationError} (HTTP 422,
-    # its error code and message say why) and nothing is created.
-    # @param [Hash] params customer_id, listing_id, pet_id, when_reservation_start, when_reservation_finish and an
-    #   optional accommodation_id.
+    # for the pets), the drop-off and pick-up windows asked for (else the check-in day's first drop-off and the
+    # check-out day's last pick-up window; ignored for a daycare unit), and its order. when_reservation_start and
+    # when_reservation_finish are the check-in and check-out calendar days (any time of day is ignored; arrival and
+    # departure times are chosen by window id). Send exactly one of pet_id (one pet) or pet_ids (several pets on one
+    # stay), each the customer's household's and known to the listing (else
+    # {UpwoofListings::Errors::ResourceNotFoundError}). A stay that can't be booked raises
+    # {UpwoofListings::Errors::ValidationError} (HTTP 422) and nothing is created: inactive pets (every one named),
+    # or body['error'] one of accommodation_not_found, no_accommodation, no_window, window_not_offered,
+    # too_many_pets, no_capacity, over_species_cap, breed_not_accepted, acknowledgement_required,
+    # evaluation_required or invalid_stay, with a message saying why.
+    # @param [Hash] params customer_id, listing_id, when_reservation_start, when_reservation_finish, one of pet_id
+    #   or pet_ids, and optional accommodation_id, drop_off_window_id and pick_up_window_id.
+    # @raise [ArgumentError] Unless params has exactly one of pet_id and pet_ids.
     # @return [UpwoofListings::Resources::Reservation, nil].
     def create_reservation(params:)
+      given = %i[pet_id pet_ids].count { |key| params.key?(key) || params.key?(key.to_s) }
+      raise ArgumentError, 'Send exactly one of pet_id and pet_ids' unless given == 1
+
       Resources::Reservation.parse(request(:post, 'reservations/', params))
     end
 
@@ -38,6 +48,15 @@ module UpwoofListings
     # Update a reservation.
     # Changing when_reservation_start/when_reservation_finish runs the same availability check as the
     # listing manager, rebuilds the order and fires reservation.duration_changed (and its webhook).
+    # pet_ids (every pet the stay should carry: its own and the customer household's pets its accommodation takes)
+    # changes the stay's pets and rebuilds the order while the stay is awaiting review, confirmed or checked in and
+    # not yet invoiced, before any date change in the same request. With pet_ids, override: true goes past a missing
+    # evaluation or the daily dog or cat limit (owner/manager only) and missing vaccinations on a checked-in stay
+    # (recorded on the stay), and acknowledged: true acknowledges the breed policy of a breed being added that needs
+    # it. Pets that can't be changed raise ValidationError with body['error'] pets_not_changed, body['errors'] (hard
+    # refusals) and body['issues'] (each key, message and overridable; key one of breed_not_accepted,
+    # breed_acknowledgement, evaluation, species_cap, vaccinations, vaccinations_warning). A caller who may not
+    # change the stay's pets raises ClientError (HTTP 403).
     # @raise [UpwoofListings::Errors::ValidationError] (HTTP 422) If the API refuses the change; its
     #   reasons are in #errors. So does a reservation whose every pet is inactive (deactivated); its dates are
     #   left unchanged.
@@ -54,6 +73,15 @@ module UpwoofListings
     # Partially update a reservation.
     # Changing when_reservation_start/when_reservation_finish runs the same availability check as the
     # listing manager, rebuilds the order and fires reservation.duration_changed (and its webhook).
+    # pet_ids (every pet the stay should carry: its own and the customer household's pets its accommodation takes)
+    # changes the stay's pets and rebuilds the order while the stay is awaiting review, confirmed or checked in and
+    # not yet invoiced, before any date change in the same request. With pet_ids, override: true goes past a missing
+    # evaluation or the daily dog or cat limit (owner/manager only) and missing vaccinations on a checked-in stay
+    # (recorded on the stay), and acknowledged: true acknowledges the breed policy of a breed being added that needs
+    # it. Pets that can't be changed raise ValidationError with body['error'] pets_not_changed, body['errors'] (hard
+    # refusals) and body['issues'] (each key, message and overridable; key one of breed_not_accepted,
+    # breed_acknowledgement, evaluation, species_cap, vaccinations, vaccinations_warning). A caller who may not
+    # change the stay's pets raises ClientError (HTTP 403).
     # @raise [UpwoofListings::Errors::ValidationError] (HTTP 422) If the API refuses the change; its
     #   reasons are in #errors. So does a reservation whose every pet is inactive (deactivated); its dates are
     #   left unchanged.

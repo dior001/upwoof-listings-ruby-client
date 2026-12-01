@@ -71,7 +71,8 @@ module UpwoofListings
     # GET /training_courses/{id}/waitlist_entries
     # In line order.
     # @param [String] training_course_id A course's ID.
-    # @param [Hash] params (optional) status (waiting, offered, enrolled, removed), page, per_page.
+    # @param [Hash] params (optional) status (waiting, offered, enrolled, removed, expired), page, per_page. An
+    #   offered entry holds its place until offer_expires_at; one not taken in time is expired.
     # @raise [ArgumentError] If the method arguments are blank.
     # @return [Array<UpwoofListings::Resources::TrainingWaitlistEntry>, nil].
     def get_training_course_waitlist_entries(training_course_id:, params: nil)

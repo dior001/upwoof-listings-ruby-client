@@ -47,7 +47,9 @@ module UpwoofListings
     # reason, or taking back more than the balance. The customer is notified and a
     # store_credit.balance_changed webhook is sent.
     # @param [String] customer_id A customer's ID.
-    # @param [Hash] params listing_id, amount_cents, reason.
+    # @param [Hash] params listing_id, amount_cents, reason; optional complimentary (default true: credit added with
+    #   no money received, goodwill, recorded as a discount when spent; false for credit the customer paid for;
+    #   ignored when taking credit back). Transactions carry complimentary.
     # @raise [ArgumentError] If the method arguments are blank.
     # @return [UpwoofListings::Resources::StoreCreditTransaction, nil].
     def adjust_customer_store_credit(customer_id:, params:)

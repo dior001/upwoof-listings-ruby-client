@@ -17,6 +17,7 @@ module UpwoofListings
     # Create a vaccination record for a pet.
     # @param [String] pet_id A pet's ID.
     # @param [Hash] params Vaccination record attributes (vaccine_name, administered_on, expires_on, notes).
+    #   vaccine_name is one of rabies, bordetella, dhpp, felv, fvrcp, civ (canine influenza), leptospirosis or other.
     # @raise [ArgumentError] If the method arguments are blank.
     # @return [UpwoofListings::Resources::VaccinationRecord, nil].
     def create_pet_vaccination_record(pet_id:, params:)

@@ -7,8 +7,10 @@ module UpwoofListings
   # listing; recording and refunding a part need owner/manager with two-factor authentication on (else
   # {UpwoofListings::Errors::ClientError}, HTTP 403, as for an invoice that isn't open). An invoice or part that isn't
   # reachable raises {UpwoofListings::Errors::ResourceNotFoundError}. A part's tender is card_online, card_reader,
-  # cash, check, store_credit or gift_card (paid from a gift card at the front desk; refunding it puts the value back
-  # on the card).
+  # cash, check, store_credit, gift_card (paid from a gift card at the front desk; refunding it puts the value back
+  # on the card), membership_credit (membership credits held at booking; source_type MembershipCreditRedemption) or
+  # deposit (the stay's paid deposit paying its main invoice: deposit_invoice_id names the deposit invoice, and its
+  # refundable_cents is always 0, since deposit money is refunded by a credit note on the deposit invoice).
   module DSL::InvoicePayments
     # GET /invoices/{id}/payments
     # Oldest first.

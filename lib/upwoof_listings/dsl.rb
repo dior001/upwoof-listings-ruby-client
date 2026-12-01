@@ -24,6 +24,7 @@ require 'upwoof_listings/dsl/waiver_signatures'
 require 'upwoof_listings/dsl/report_cards'
 require 'upwoof_listings/dsl/pet_evaluations'
 require 'upwoof_listings/dsl/store_credits'
+require 'upwoof_listings/dsl/customer_balances'
 require 'upwoof_listings/dsl/pricing_rules'
 require 'upwoof_listings/dsl/membership_plans'
 require 'upwoof_listings/dsl/custom_fields'
@@ -69,6 +70,7 @@ module UpwoofListings
     include ReportCards
     include PetEvaluations
     include StoreCredits
+    include CustomerBalances
     include PricingRules
     include MembershipPlans
     include CustomFields

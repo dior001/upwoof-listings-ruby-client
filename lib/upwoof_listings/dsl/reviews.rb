@@ -3,7 +3,7 @@ require 'upwoof_listings/dsl'
 module UpwoofListings
   module DSL::Reviews
     # GET /listings/{id}/reviews
-    # Get the published reviews for a listing.
+    # Get the published reviews for a listing (each customer's latest review only).
     # @param [String] listing_id A listing's ID.
     # @param [Hash] params (optional) A hash of query parameters.
     # @raise [ArgumentError] If the method arguments are blank.
@@ -15,7 +15,11 @@ module UpwoofListings
     end
 
     # POST /reservations/{id}/review
-    # Create a review for a completed reservation.
+    # Create or update a review for a completed reservation. When the customer already has a published review of the
+    # listing from an earlier stay, that review (same id) is updated with the rating and body, moved onto this
+    # reservation and republished (HTTP 200); otherwise one is created (HTTP 201). An invalid update raises
+    # ValidationError. Reviews carry reviewer_name ("Ana H.", or "Former guest"), stay_kind (boarding or daycare)
+    # and stay_month ("YYYY-MM").
     # @param [String] reservation_id A reservation's ID.
     # @param [Hash] params Review attributes.
     # @raise [ArgumentError] If the method arguments are blank.
