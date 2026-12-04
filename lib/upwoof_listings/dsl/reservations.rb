@@ -11,7 +11,7 @@ module UpwoofListings
     end
 
     # GET /Reservation/{id}
-    # Get a reservation.
+    # Get a reservation. Its review_deadline says when a request awaiting review is cancelled unless it is answered.
     # @param [String] id A reservation's ID.
     # @raise [ArgumentError] If the method arguments are blank.
     # @return [UpwoofListings::Resources::Reservation, nil].
