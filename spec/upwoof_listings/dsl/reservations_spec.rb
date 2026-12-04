@@ -28,6 +28,17 @@ describe UpwoofListings::DSL::Reservations do
     end
   end
 
+  describe 'review_deadline' do
+    it 'is passed through while a request waits, and null after' do
+      [['awaiting_review', '2027-01-06T21:00:00.000Z'], ['confirmed', nil]].each do |workflow_state, review_deadline|
+        stub_request(:get, "#{base_url}/reservations/1?access_token=#{api_key}")
+          .to_return(status: 200, body: { id: 1, workflow_state:, review_deadline: }.to_json,
+                     headers: { 'Content-Type' => 'application/json' })
+        expect(client.get_reservation(id: 1)['review_deadline']).to eq(review_deadline)
+      end
+    end
+  end
+
   describe '#create_reservation' do
     it 'creates a reservation' do
       params = { pet_id: 1, start_date: '2026-04-01', end_date: '2026-04-05' }
