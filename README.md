@@ -316,6 +316,17 @@ into that status; `data` is the task as `get_listing_ai_tasks` lists it (no `bod
 ## Documentation
 https://www.upwoof.com/api-docs/v1
 
+## Development
+
+```bash
+bundle install
+bundle exec rspec
+```
+
+No API key is needed to run the specs. The suite talks only to WebMock, so a fresh checkout with no
+credentials and no network runs green. `UPWOOF_LISTINGS_API_KEY` and `UPWOOF_LISTINGS_URL` override the
+obviously fake values it uses. Line coverage is enforced at 100%: a regression fails the run.
+
 ## Contributing
 
 1. Fork it ( https://github.com/dior001/upwoof-listings-ruby-client/fork )

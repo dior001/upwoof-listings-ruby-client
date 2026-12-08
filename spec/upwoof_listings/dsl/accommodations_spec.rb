@@ -4,11 +4,12 @@ describe UpwoofListings::DSL::Accommodations do
   # GET /accommodations
   describe '#get_accommodations' do
     it 'returns an array of accommodations' do
-      VCR.use_cassette('get_accommodations') do
-        accommodations = UpwoofListings.client.get_accommodations
-        expect(accommodations).to be_a(Array)
-        expect(accommodations.first).to be_a(Accommodation)
-      end
+      stub_request(:get, "#{UpwoofListings.url.chomp('/')}/accommodations/?access_token=#{UpwoofListings.api_key}")
+        .to_return(status: 200, body: [{ id: 1, name: 'Suite 1' }].to_json, headers: { 'Content-Type' => 'application/json' })
+
+      accommodations = UpwoofListings.client.get_accommodations
+      expect(accommodations).to be_a(Array)
+      expect(accommodations.first).to be_a(Accommodation)
     end
 
     it 'passes query parameters' do
@@ -23,14 +24,11 @@ describe UpwoofListings::DSL::Accommodations do
   # GET /accommodations/{id}
   describe '#get_accommodation' do
     it 'returns an accommodation' do
-      id = VCR.use_cassette('get_accommodations') do
-        accommodations = UpwoofListings.client.get_accommodations
-        accommodations.first['id']
-      end
+      id = 1
+      stub_request(:get, "#{UpwoofListings.url.chomp('/')}/accommodations/#{id}?access_token=#{UpwoofListings.api_key}")
+        .to_return(status: 200, body: { id: id, name: 'Suite 1' }.to_json, headers: { 'Content-Type' => 'application/json' })
 
-      VCR.use_cassette('get_accommodation') do
-        expect(UpwoofListings.client.get_accommodation(id: id)).to be_a(Accommodation)
-      end
+      expect(UpwoofListings.client.get_accommodation(id: id)).to be_a(Accommodation)
     end
   end
 

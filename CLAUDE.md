@@ -18,4 +18,5 @@ A thin wrapper: endpoints to methods, responses parsed. Business logic belongs i
 app. When the API changes, change both this and the Python client — a caller should not be able
 to tell which language it is talking from.
 
-Never hit the live API from a spec.
+Never hit the live API from a spec. Every request is a WebMock `stub_request`; the suite needs no API
+key, no `config/gem_secret.yml` and no network, and must stay at 100% line coverage.

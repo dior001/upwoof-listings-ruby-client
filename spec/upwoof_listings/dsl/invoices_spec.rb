@@ -4,25 +4,23 @@ describe UpwoofListings::DSL::Invoices do
   # GET /invoices
   describe '#get_invoices' do
     it 'returns an array of invoices' do
-      VCR.use_cassette('get_invoices') do
-        invoices = UpwoofListings.client.get_invoices
-        expect(invoices).to be_a(Array)
-        expect(invoices.first).to be_a(Invoice)
-      end
+      stub_request(:get, "#{UpwoofListings.url.chomp('/')}/invoices/?access_token=#{UpwoofListings.api_key}")
+        .to_return(status: 200, body: [{ id: 1, invoice_number: 'INV-1' }].to_json, headers: { 'Content-Type' => 'application/json' })
+
+      invoices = UpwoofListings.client.get_invoices
+      expect(invoices).to be_a(Array)
+      expect(invoices.first).to be_a(Invoice)
     end
   end
 
   # GET /invoices/{id}
   describe '#get_invoice' do
     it 'returns an invoice' do
-      id = VCR.use_cassette('get_invoices') do
-        invoices = UpwoofListings.client.get_invoices
-        invoices.first['id']
-      end
+      id = 1
+      stub_request(:get, "#{UpwoofListings.url.chomp('/')}/invoices/#{id}?access_token=#{UpwoofListings.api_key}")
+        .to_return(status: 200, body: { id: id, invoice_number: 'INV-1' }.to_json, headers: { 'Content-Type' => 'application/json' })
 
-      VCR.use_cassette('get_invoice') do
-        expect(UpwoofListings.client.get_invoice(id: id)).to be_a(Invoice)
-      end
+      expect(UpwoofListings.client.get_invoice(id: id)).to be_a(Invoice)
     end
   end
 
