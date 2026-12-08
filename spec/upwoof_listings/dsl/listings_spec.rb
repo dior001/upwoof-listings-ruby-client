@@ -4,25 +4,23 @@ describe UpwoofListings::DSL::Listings do
   # GET /listings
   describe '#get_listings' do
     it 'returns an array of listings' do
-      VCR.use_cassette('get_listings') do
-        listings = UpwoofListings.client.get_listings
-        expect(listings).to be_a(Array)
-        expect(listings.first).to be_a(Listing)
-      end
+      stub_request(:get, "#{UpwoofListings.url.chomp('/')}/listings/?access_token=#{UpwoofListings.api_key}")
+        .to_return(status: 200, body: [{ id: 1, name: 'Test Listing' }].to_json, headers: { 'Content-Type' => 'application/json' })
+
+      listings = UpwoofListings.client.get_listings
+      expect(listings).to be_a(Array)
+      expect(listings.first).to be_a(Listing)
     end
   end
 
   # GET /listings/{id}
   describe '#get_listing' do
     it 'returns a listing' do
-      id = VCR.use_cassette('get_listings') do
-        listings = UpwoofListings.client.get_listings
-        listings.first['id']
-      end
+      id = 1
+      stub_request(:get, "#{UpwoofListings.url.chomp('/')}/listings/#{id}?access_token=#{UpwoofListings.api_key}")
+        .to_return(status: 200, body: { id: id, name: 'Test Listing' }.to_json, headers: { 'Content-Type' => 'application/json' })
 
-      VCR.use_cassette('get_listing') do
-        expect(UpwoofListings.client.get_listing(id: id)).to be_a(Listing)
-      end
+      expect(UpwoofListings.client.get_listing(id: id)).to be_a(Listing)
     end
   end
 

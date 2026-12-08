@@ -23,9 +23,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'faraday-multipart', '~> 1.1'
   spec.add_dependency 'mime-types', '~> 3.7'
 
-  spec.add_development_dependency 'bundler', '~> 2.6', '>= 2.6.9'
   spec.add_development_dependency 'rake', '~> 13.3'
   spec.add_development_dependency 'rspec', '~> 3.13', '>= 3.13.1'
-  spec.add_development_dependency 'vcr', '~> 6.3', '>= 6.3.1'
   spec.add_development_dependency 'webmock', '~> 3.25', '>= 3.25.1'
 end

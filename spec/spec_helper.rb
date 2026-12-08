@@ -9,23 +9,17 @@ end
 
 require 'webmock/rspec'
 require 'upwoof_listings'
-require 'vcr'
 include UpwoofListings::Resources
 
-APP_ROOT = File.expand_path(File.join(File.dirname(__FILE__), '..'))
-cnf = YAML.load_file(File.join(APP_ROOT, 'config/gem_secret.yml'))
-upwoof_listings_api_key = cnf['upwoof_listings_api_key']
-upwoof_listings_url = cnf['upwoof_listings_url']
-
-VCR.configure do |c|
-  c.cassette_library_dir = 'spec/fixtures/vcr_cassettes'
-  c.hook_into :webmock
-  c.filter_sensitive_data('<UPWOOF_LISTINGS_API_KEY>') { upwoof_listings_api_key }
-end
+# Credentials come from the environment, falling back to values that are obviously fake. Nothing
+# here reads config/gem_secret.yml: the suite talks only to WebMock, so a checkout with no
+# credentials at all still runs green.
+TEST_API_KEY = ENV.fetch('UPWOOF_LISTINGS_API_KEY', 'test_api_key').freeze
+TEST_API_URL = ENV.fetch('UPWOOF_LISTINGS_URL', 'https://listings.test/api/v1/').freeze
 
 RSpec.configure do |config|
   config.before do
-    UpwoofListings.api_key = upwoof_listings_api_key
-    UpwoofListings.url = upwoof_listings_url
+    UpwoofListings.api_key = TEST_API_KEY
+    UpwoofListings.url = TEST_API_URL
   end
 end
